@@ -1893,8 +1893,10 @@
     let localStream = null;
     let callTimerInterval = null;
     let callElapsedSec = 0;
+    const MY_SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
     let callDocUnsub = null;
     let incomingCallUnsub = null;
+    let candidatesUnsub = null;
     let currentCallMode = 'voice';
     let isCaller = false;
     let micEnabled = true;
@@ -1928,6 +1930,7 @@
     function cleanupCallUi() {
       stopCallDurationTimer();
       if (callDocUnsub) { callDocUnsub(); callDocUnsub = null; }
+      if (candidatesUnsub) { candidatesUnsub(); candidatesUnsub = null; }
       if (pc) {
         pc.onicecandidate = null;
         pc.ontrack = null;
@@ -2045,9 +2048,11 @@
           mode,
           callerRole: myRole,
           callerEmail: fbUser.email || '',
+          callerSessionId: MY_SESSION_ID,
           offer: { type: offer.type, sdp: offer.sdp },
           createdAt: Date.now()
         });
+        document.getElementById('active-call-state').textContent = 'Ringing... (keep app open on both phones)';
 
         callDocUnsub = callRef.onSnapshot(async snap => {
           const data = snap.data();
@@ -2062,7 +2067,7 @@
           }
         });
 
-        callRef.collection('calleeCandidates').onSnapshot(snap => {
+        candidatesUnsub = callRef.collection('calleeCandidates').onSnapshot(snap => {
           snap.docChanges().forEach(change => {
             if (change.type === 'added' && pc) {
               pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
@@ -2071,7 +2076,8 @@
         });
       } catch (err) {
         cleanupCallUi();
-        showToast('Could not start call: allow mic/camera access.');
+        const msg = (err && (err.code || err.message)) || 'allow mic/camera access';
+        showToast('Call error: ' + msg);
       }
     }
 
@@ -2106,7 +2112,7 @@
           }
         });
 
-        callRef.collection('callerCandidates').onSnapshot(snap => {
+        candidatesUnsub = callRef.collection('callerCandidates').onSnapshot(snap => {
           snap.docChanges().forEach(change => {
             if (change.type === 'added' && pc) {
               pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
@@ -2136,10 +2142,15 @@
       incomingCallUnsub = callRef.onSnapshot(snap => {
         if (!snap.exists) return;
         const data = snap.data();
+        const isFresh = !data.createdAt || (Date.now() - data.createdAt < 120000);
+        const fromOtherDevice = data.callerSessionId
+          ? data.callerSessionId !== MY_SESSION_ID
+          : data.callerEmail !== (fbUser && fbUser.email);
         if (
           data.status === 'ringing' &&
           data.offer &&
-          data.callerEmail !== (fbUser && fbUser.email) &&
+          isFresh &&
+          fromOtherDevice &&
           !pc
         ) {
           pendingIncomingOffer = data;
