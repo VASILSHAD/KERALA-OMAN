@@ -258,17 +258,21 @@
         </div>
       </section>
 
-      <!-- Digital Poke -->
+      <!-- Live Voice & Video Call -->
       <section class="glass-card rounded-3xl p-6 text-center">
-        <p class="text-[11px] font-semibold tracking-[0.16em] text-rose-500 uppercase mb-3">Digital Poke</p>
-        <button id="love-tap-btn" type="button" class="tap-btn text-white font-semibold text-base sm:text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-2.5">
-          <span>&#10084;&#65039;</span>
-          <span>Tap for Her</span>
-        </button>
-        <p class="mt-4 text-sm text-[#7a6069]">
-          Love taps today: <span id="tap-count" class="font-bold text-rose-600 tabular-nums">14</span>
-        </p>
-        <p id="tap-hint" class="text-xs text-[#9c7f88] mt-1">Send a little reminder that she's on your mind.</p>
+        <p class="text-[11px] font-semibold tracking-[0.16em] text-rose-500 uppercase mb-2">Direct Call</p>
+        <p class="text-xs text-[#7a6069] mb-4">Call each other directly when you are both signed in.</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="start-voice-call-btn" type="button" class="tap-btn text-white font-semibold text-sm sm:text-base px-6 py-3.5 rounded-2xl inline-flex items-center gap-2">
+            <span>&#128222;</span>
+            <span>Voice Call</span>
+          </button>
+          <button id="start-video-call-btn" type="button" class="bg-gradient-to-br from-amber-500 to-orange-500 hover:brightness-105 text-white font-semibold text-sm sm:text-base px-6 py-3.5 rounded-2xl inline-flex items-center gap-2 shadow-lg transition active:scale-95">
+            <span>&#128249;</span>
+            <span>Video Call</span>
+          </button>
+        </div>
+        <p id="call-status-hint" class="text-[11px] text-[#9c7f88] mt-3">Uses private peer-to-peer WebRTC via your Firebase space.</p>
       </section>
 
       <!-- Live Mood Status -->
@@ -312,11 +316,11 @@
       <section class="glass-card rounded-3xl p-5 sm:p-6">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-[#2d1f24]">Daily Photo Drop</h2>
-            <p class="text-xs text-[#7a6069]">One snapshot from each day</p>
+            <h2 class="text-base sm:text-lg font-bold text-[#2d1f24]">View-Once Snaps</h2>
+            <p class="text-xs text-[#7a6069]">Automatically deleted right after viewing</p>
           </div>
           <button id="open-photo-modal-btn" type="button" class="text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white px-3.5 py-2 rounded-xl transition shrink-0">
-            + Add Photo
+            + Send Snap
           </button>
         </div>
         <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
@@ -340,8 +344,8 @@
       <!-- Sticky Note Wall -->
       <section class="glass-card rounded-3xl p-5 sm:p-6">
         <div class="mb-4">
-          <h2 class="text-base sm:text-lg font-bold text-[#2d1f24]">Sticky Note Wall</h2>
-          <p class="text-xs text-[#7a6069]">Leave little updates for each other</p>
+          <h2 class="text-base sm:text-lg font-bold text-[#2d1f24]">Messages</h2>
+          <p class="text-xs text-[#7a6069]">Send live messages back and forth</p>
         </div>
 
         <div id="sticky-notes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
@@ -493,7 +497,7 @@
   <div id="photo-add-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-[#fffaf9] border border-rose-200 rounded-3xl max-w-md w-full p-6 shadow-2xl panel-enter relative">
       <button type="button" data-close-modal="photo-add-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold" aria-label="Close">&times;</button>
-      <h3 class="font-display text-xl font-bold text-[#2d1f24] mb-4">Add Daily Photo</h3>
+      <h3 class="font-display text-xl font-bold text-[#2d1f24] mb-4">Send View-Once Snap</h3>
       <form id="add-photo-form" class="space-y-3">
         <div>
           <label for="photo-file-input" class="block text-xs font-semibold text-[#6e525b] mb-1">Choose photo</label>
@@ -510,7 +514,7 @@
           <label for="photo-caption" class="block text-xs font-semibold text-[#6e525b] mb-1">Caption</label>
           <input id="photo-caption" type="text" required maxlength="120" placeholder="What reminded you of them today?" class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm text-[#2d1f24] focus:outline-none focus:ring-2 focus:ring-rose-300" />
         </div>
-        <button type="submit" class="w-full rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm py-2.5 transition">Post Snapshot</button>
+        <button type="submit" class="w-full rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm py-2.5 transition">Send Snap (Auto-Delete)</button>
       </form>
     </div>
   </div>
@@ -588,6 +592,79 @@
           </div>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: View-Once Snap Viewer -->
+  <div id="snap-viewer-modal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md space-y-3">
+      <div class="flex items-center justify-between text-white text-xs">
+        <span id="snap-viewer-origin" class="font-semibold">From Sohar</span>
+        <span id="snap-viewer-timer" class="bg-rose-500 font-bold px-2.5 py-1 rounded-full tabular-nums">10s</span>
+      </div>
+      <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+        <div id="snap-viewer-progress" class="h-full bg-rose-500 transition-all duration-100" style="width:100%"></div>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl">
+        <img id="snap-viewer-img" src="" alt="View once snap" class="w-full max-h-[65vh] object-contain mx-auto" />
+      </div>
+      <p id="snap-viewer-caption" class="text-white text-sm text-center font-medium"></p>
+      <button id="close-snap-delete-btn" type="button" class="w-full rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm py-3 transition">
+        Close &amp; Delete Snap
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Incoming Call -->
+  <div id="incoming-call-modal" class="hidden fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#fffaf9] border border-rose-200 rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl panel-enter">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-rose-500 to-amber-500 text-white text-3xl flex items-center justify-center shadow-lg animate-pulse">
+        &#128222;
+      </div>
+      <p class="text-[11px] font-semibold tracking-[0.16em] text-rose-500 uppercase mb-1">Incoming Call</p>
+      <h3 id="incoming-call-title" class="font-display text-xl font-bold text-[#2d1f24] mb-5">Voice Call</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="decline-call-btn" type="button" class="rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm py-3 transition">
+          Decline
+        </button>
+        <button id="answer-call-btn" type="button" class="rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm py-3 transition shadow-md">
+          Answer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Active Call Screen -->
+  <div id="active-call-modal" class="hidden fixed inset-0 z-[85] bg-[#1e1418]/95 backdrop-blur-md flex flex-col items-center justify-between p-5 text-white">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <div>
+        <p id="active-call-type" class="text-[11px] font-semibold tracking-[0.16em] text-rose-300 uppercase">Voice Call</p>
+        <p id="active-call-state" class="text-sm font-semibold">Calling...</p>
+      </div>
+      <span id="active-call-timer" class="text-xs font-mono bg-white/10 px-3 py-1 rounded-full tabular-nums">00:00</span>
+    </div>
+
+    <div class="relative w-full max-w-md flex-1 my-4 flex items-center justify-center rounded-3xl overflow-hidden bg-white/5 border border-white/10">
+      <video id="remote-video" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+      <div id="voice-call-avatar" class="flex flex-col items-center justify-center gap-3">
+        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-4xl font-bold shadow-xl heart-beat">
+          &#9829;
+        </div>
+        <p class="text-sm text-rose-100">Connected privately &bull; Sohar &harr; Kerala</p>
+      </div>
+      <video id="local-video" autoplay playsinline muted class="hidden absolute bottom-3 right-3 w-24 h-32 object-cover rounded-2xl border-2 border-white/70 shadow-lg"></video>
+    </div>
+
+    <div class="flex items-center justify-center gap-4 pb-2">
+      <button id="toggle-mic-btn" type="button" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-lg flex items-center justify-center transition" title="Mute / Unmute">
+        &#127908;
+      </button>
+      <button id="toggle-cam-btn" type="button" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-lg flex items-center justify-center transition" title="Camera On / Off">
+        &#128249;
+      </button>
+      <button id="end-call-btn" type="button" class="h-12 px-6 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm flex items-center gap-2 shadow-lg transition">
+        <span>End Call</span>
+      </button>
     </div>
   </div>
 
@@ -975,25 +1052,84 @@
       });
     }
 
-    // Render Photos
+    // View-Once Snaps state & auto-delete viewer
+    let activeSnapId = null;
+    let snapCountdownTimer = null;
+    let snapRemainingMs = 0;
+    const SNAP_DURATION_MS = 10000;
+
+    function deleteSnapById(id) {
+      state.photos = state.photos.filter(p => p.id !== id);
+      saveState();
+      renderPhotos();
+      if (fbDb && fbUser) {
+        const settings = getSavedFbSettings();
+        const spaceId = (settings && settings.spaceId) || DEFAULT_SPACE_ID;
+        fbDb.collection('spaces').doc(spaceId).collection('photos').doc(id).delete().catch(() => {});
+      }
+    }
+
+    function closeAndDeleteActiveSnap() {
+      if (snapCountdownTimer) {
+        clearInterval(snapCountdownTimer);
+        snapCountdownTimer = null;
+      }
+      document.getElementById('snap-viewer-modal').classList.add('hidden');
+      document.getElementById('snap-viewer-img').src = '';
+      if (activeSnapId) {
+        const toDelete = activeSnapId;
+        activeSnapId = null;
+        deleteSnapById(toDelete);
+        showToast('Snap viewed & automatically deleted 🔥');
+      }
+    }
+
+    function openSnapViewer(photo) {
+      activeSnapId = photo.id;
+      snapRemainingMs = SNAP_DURATION_MS;
+      document.getElementById('snap-viewer-origin').textContent = photo.origin || 'Snap';
+      document.getElementById('snap-viewer-img').src = photo.src;
+      document.getElementById('snap-viewer-caption').textContent = photo.caption || '';
+      document.getElementById('snap-viewer-timer').textContent = '10s';
+      document.getElementById('snap-viewer-progress').style.width = '100%';
+      document.getElementById('snap-viewer-modal').classList.remove('hidden');
+
+      if (snapCountdownTimer) clearInterval(snapCountdownTimer);
+      snapCountdownTimer = setInterval(() => {
+        snapRemainingMs -= 100;
+        const pct = Math.max(0, (snapRemainingMs / SNAP_DURATION_MS) * 100);
+        document.getElementById('snap-viewer-progress').style.width = `${pct}%`;
+        document.getElementById('snap-viewer-timer').textContent = `${Math.ceil(snapRemainingMs / 1000)}s`;
+        if (snapRemainingMs <= 0) {
+          closeAndDeleteActiveSnap();
+        }
+      }, 100);
+    }
+
+    // Render View-Once Snaps (hidden until tapped, deleted after viewing)
     function renderPhotos() {
       const grid = document.getElementById('photo-grid');
       grid.innerHTML = '';
+      if (!state.photos.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-center py-6 px-4 rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 text-xs text-[#8d7079]">No unopened snaps right now. Tap <strong>+ Send Snap</strong> to share a disappearing photo!</div>';
+        return;
+      }
       state.photos.forEach(photo => {
-        const card = document.createElement('article');
-        card.className = 'rounded-2xl overflow-hidden bg-white border border-rose-100 shadow-sm flex flex-col';
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'w-full text-left rounded-2xl overflow-hidden bg-gradient-to-br from-rose-500 via-rose-500 to-amber-500 text-white p-4 shadow-md hover:shadow-lg transition active:scale-[0.98] flex items-center gap-3.5';
         card.innerHTML = `
-          <div class="relative aspect-[4/3] bg-rose-50 overflow-hidden">
-            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption)}" class="w-full h-full object-cover" />
-            <span class="absolute top-2.5 left-2.5 text-[11px] font-semibold bg-black/55 text-white backdrop-blur-xs px-2.5 py-1 rounded-full">
-              ${escapeHtml(photo.origin)}
-            </span>
+          <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+            &#128248;
           </div>
-          <div class="p-3.5">
-            <p class="text-sm font-medium text-[#2d1f24] leading-snug">${escapeHtml(photo.caption)}</p>
-            <p class="text-[11px] text-[#8d7079] mt-1">${escapeHtml(photo.time)}</p>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold leading-snug truncate">${escapeHtml(photo.origin)}</p>
+            <p class="text-xs text-white/90 mt-0.5">Tap to view snap &bull; auto-deletes</p>
+            <p class="text-[11px] text-white/75 mt-0.5">${escapeHtml(photo.time)}</p>
           </div>
+          <span class="text-xs font-bold bg-white/25 px-2.5 py-1 rounded-full shrink-0">Open</span>
         `;
+        card.addEventListener('click', () => openSnapViewer(photo));
         grid.appendChild(card);
       });
     }
@@ -1313,14 +1449,7 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('love-tap-btn').addEventListener('click', e => {
-      state.taps += 1;
-      document.getElementById('tap-count').textContent = state.taps;
-      saveState();
-      spawnHearts(e.currentTarget);
-      playGentleChime();
-      showToast('Sent a warm tap to Kerala ❤️');
-    });
+
 
     document.getElementById('record-voice-btn').addEventListener('click', toggleRecording);
 
@@ -1565,7 +1694,7 @@
         if (Array.isArray(data.voiceNotesMeta) && data.voiceNotesMeta.length) {
           state.voiceNotes = data.voiceNotesMeta.map(m => ({ ...m, audioUrl: null }));
         }
-        document.getElementById('tap-count').textContent = state.taps;
+        /* tap counter removed */
         renderMoods();
         renderStickyNotes();
         renderQotd();
@@ -1576,13 +1705,10 @@
       }, () => {});
 
       unsubscribePhotos = docRef.collection('photos').orderBy('createdAt', 'desc').onSnapshot(snap => {
-        if (snap.empty) return;
         const remotePhotos = [];
         snap.forEach(doc => remotePhotos.push(doc.data()));
-        if (remotePhotos.length) {
-          state.photos = remotePhotos;
-          renderPhotos();
-        }
+        state.photos = remotePhotos;
+        renderPhotos();
       }, () => {});
     }
 
@@ -1618,6 +1744,7 @@
           fbUser = user;
           if (user) {
             attachFirestoreListeners(settings.spaceId || DEFAULT_SPACE_ID);
+            attachIncomingCallListener();
           } else {
             detachListeners();
           }
@@ -1739,7 +1866,7 @@
     });
 
     // Init
-    document.getElementById('tap-count').textContent = state.taps;
+    /* tap counter removed */
     updateClocks();
     setInterval(updateClocks, 15000);
     renderMoods();
@@ -1749,6 +1876,312 @@
     renderQotd();
     renderLetters();
     renderBucketList();
+    // Snap viewer close button
+    document.getElementById('close-snap-delete-btn').addEventListener('click', closeAndDeleteActiveSnap);
+
+    // =========================================================================
+    // PEER-TO-PEER VOICE & VIDEO CALLING (WebRTC + Firestore Signaling)
+    // =========================================================================
+    const RTC_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+
+    let pc = null;
+    let localStream = null;
+    let callTimerInterval = null;
+    let callElapsedSec = 0;
+    let callDocUnsub = null;
+    let incomingCallUnsub = null;
+    let currentCallMode = 'voice';
+    let isCaller = false;
+    let micEnabled = true;
+    let camEnabled = true;
+    let pendingIncomingOffer = null;
+
+    function getCallDocRef() {
+      if (!fbDb) return null;
+      const settings = getSavedFbSettings();
+      const spaceId = (settings && settings.spaceId) || DEFAULT_SPACE_ID;
+      return fbDb.collection('spaces').doc(spaceId).collection('calls').doc('active');
+    }
+
+    function startCallDurationTimer() {
+      stopCallDurationTimer();
+      callElapsedSec = 0;
+      document.getElementById('active-call-timer').textContent = '00:00';
+      callTimerInterval = setInterval(() => {
+        callElapsedSec += 1;
+        document.getElementById('active-call-timer').textContent = formatDuration(callElapsedSec).padStart(5, '0');
+      }, 1000);
+    }
+
+    function stopCallDurationTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+    }
+
+    function cleanupCallUi() {
+      stopCallDurationTimer();
+      if (callDocUnsub) { callDocUnsub(); callDocUnsub = null; }
+      if (pc) {
+        pc.onicecandidate = null;
+        pc.ontrack = null;
+        pc.close();
+        pc = null;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      document.getElementById('local-video').srcObject = null;
+      document.getElementById('remote-video').srcObject = null;
+      document.getElementById('local-video').classList.add('hidden');
+      document.getElementById('remote-video').classList.add('hidden');
+      document.getElementById('voice-call-avatar').classList.remove('hidden');
+      document.getElementById('active-call-modal').classList.add('hidden');
+      document.getElementById('incoming-call-modal').classList.add('hidden');
+      pendingIncomingOffer = null;
+      micEnabled = true;
+      camEnabled = true;
+    }
+
+    async function setupLocalMedia(mode) {
+      const constraints = mode === 'video'
+        ? { audio: true, video: { facingMode: 'user' } }
+        : { audio: true, video: false };
+      localStream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (mode === 'video') {
+        const localVid = document.getElementById('local-video');
+        localVid.srcObject = localStream;
+        localVid.classList.remove('hidden');
+        document.getElementById('voice-call-avatar').classList.add('hidden');
+        document.getElementById('remote-video').classList.remove('hidden');
+      } else {
+        document.getElementById('local-video').classList.add('hidden');
+        document.getElementById('remote-video').classList.add('hidden');
+        document.getElementById('voice-call-avatar').classList.remove('hidden');
+      }
+    }
+
+    function createPeerConnection(callRef, roleKey) {
+      pc = new RTCPeerConnection(RTC_CONFIG);
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+      pc.ontrack = event => {
+        const remoteVid = document.getElementById('remote-video');
+        if (event.streams && event.streams[0]) {
+          remoteVid.srcObject = event.streams[0];
+          if (currentCallMode === 'video') {
+            remoteVid.classList.remove('hidden');
+            document.getElementById('voice-call-avatar').classList.add('hidden');
+          } else {
+            // Audio-only playback via hidden video element
+            remoteVid.play().catch(() => {});
+          }
+          document.getElementById('active-call-state').textContent = 'Connected';
+          startCallDurationTimer();
+        }
+      };
+
+      const candidatesCol = callRef.collection(roleKey === 'caller' ? 'callerCandidates' : 'calleeCandidates');
+      pc.onicecandidate = event => {
+        if (event.candidate) {
+          candidatesCol.add(event.candidate.toJSON()).catch(() => {});
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc && (pc.connectionState === 'connected')) {
+          document.getElementById('active-call-state').textContent = 'Connected';
+          startCallDurationTimer();
+        }
+      };
+    }
+
+    async function clearCandidates(callRef) {
+      for (const name of ['callerCandidates', 'calleeCandidates']) {
+        try {
+          const snap = await callRef.collection(name).get();
+          const batch = fbDb.batch();
+          snap.forEach(d => batch.delete(d.ref));
+          await batch.commit();
+        } catch (e) {}
+      }
+    }
+
+    async function startOutgoingCall(mode) {
+      if (!fbDb || !fbUser) {
+        showToast('Sign in first to place a live call!');
+        updateSyncUi();
+        document.getElementById('auth-sync-modal').classList.remove('hidden');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Microphone/camera is not available in this preview.');
+        return;
+      }
+      try {
+        currentCallMode = mode;
+        isCaller = true;
+        document.getElementById('active-call-type').textContent = mode === 'video' ? 'Video Call' : 'Voice Call';
+        document.getElementById('active-call-state').textContent = 'Calling...';
+        document.getElementById('active-call-modal').classList.remove('hidden');
+
+        await setupLocalMedia(mode);
+        const callRef = getCallDocRef();
+        await clearCandidates(callRef);
+        createPeerConnection(callRef, 'caller');
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+
+        await callRef.set({
+          status: 'ringing',
+          mode,
+          callerRole: myRole,
+          callerEmail: fbUser.email || '',
+          offer: { type: offer.type, sdp: offer.sdp },
+          createdAt: Date.now()
+        });
+
+        callDocUnsub = callRef.onSnapshot(async snap => {
+          const data = snap.data();
+          if (!data || data.status === 'ended' || data.status === 'declined') {
+            showToast(data && data.status === 'declined' ? 'Call declined' : 'Call ended');
+            cleanupCallUi();
+            return;
+          }
+          if (pc && !pc.currentRemoteDescription && data.answer) {
+            await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            document.getElementById('active-call-state').textContent = 'Connecting...';
+          }
+        });
+
+        callRef.collection('calleeCandidates').onSnapshot(snap => {
+          snap.docChanges().forEach(change => {
+            if (change.type === 'added' && pc) {
+              pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+            }
+          });
+        });
+      } catch (err) {
+        cleanupCallUi();
+        showToast('Could not start call: allow mic/camera access.');
+      }
+    }
+
+    async function answerIncomingCall() {
+      const callRef = getCallDocRef();
+      if (!callRef || !pendingIncomingOffer) return;
+      try {
+        document.getElementById('incoming-call-modal').classList.add('hidden');
+        currentCallMode = pendingIncomingOffer.mode || 'voice';
+        isCaller = false;
+        document.getElementById('active-call-type').textContent = currentCallMode === 'video' ? 'Video Call' : 'Voice Call';
+        document.getElementById('active-call-state').textContent = 'Connecting...';
+        document.getElementById('active-call-modal').classList.remove('hidden');
+
+        await setupLocalMedia(currentCallMode);
+        createPeerConnection(callRef, 'callee');
+
+        await pc.setRemoteDescription(new RTCSessionDescription(pendingIncomingOffer.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+
+        await callRef.set({
+          status: 'connected',
+          answer: { type: answer.type, sdp: answer.sdp }
+        }, { merge: true });
+
+        callDocUnsub = callRef.onSnapshot(snap => {
+          const data = snap.data();
+          if (!data || data.status === 'ended') {
+            showToast('Call ended');
+            cleanupCallUi();
+          }
+        });
+
+        callRef.collection('callerCandidates').onSnapshot(snap => {
+          snap.docChanges().forEach(change => {
+            if (change.type === 'added' && pc) {
+              pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+            }
+          });
+        });
+      } catch (err) {
+        cleanupCallUi();
+        showToast('Could not answer call: check mic/camera permission.');
+      }
+    }
+
+    async function endOrDeclineCall(status) {
+      const callRef = getCallDocRef();
+      cleanupCallUi();
+      if (callRef) {
+        try {
+          await callRef.set({ status: status || 'ended', endedAt: Date.now() }, { merge: true });
+        } catch (e) {}
+      }
+    }
+
+    function attachIncomingCallListener() {
+      const callRef = getCallDocRef();
+      if (!callRef) return;
+      if (incomingCallUnsub) { incomingCallUnsub(); incomingCallUnsub = null; }
+      incomingCallUnsub = callRef.onSnapshot(snap => {
+        if (!snap.exists) return;
+        const data = snap.data();
+        if (
+          data.status === 'ringing' &&
+          data.offer &&
+          data.callerEmail !== (fbUser && fbUser.email) &&
+          !pc
+        ) {
+          pendingIncomingOffer = data;
+          const who = data.callerRole === 'her' ? 'Her (Kerala 🇮🇳)' : 'Sohar 🇴🇲';
+          document.getElementById('incoming-call-title').textContent = `${data.mode === 'video' ? 'Video' : 'Voice'} Call • ${who}`;
+          document.getElementById('incoming-call-modal').classList.remove('hidden');
+          playGentleChime();
+        }
+        if (data.status === 'ended' || data.status === 'declined') {
+          document.getElementById('incoming-call-modal').classList.add('hidden');
+          pendingIncomingOffer = null;
+        }
+      }, () => {});
+    }
+
+    document.getElementById('start-voice-call-btn').addEventListener('click', () => startOutgoingCall('voice'));
+    document.getElementById('start-video-call-btn').addEventListener('click', () => startOutgoingCall('video'));
+    document.getElementById('answer-call-btn').addEventListener('click', answerIncomingCall);
+    document.getElementById('decline-call-btn').addEventListener('click', () => endOrDeclineCall('declined'));
+    document.getElementById('end-call-btn').addEventListener('click', () => endOrDeclineCall('ended'));
+
+    document.getElementById('toggle-mic-btn').addEventListener('click', e => {
+      if (!localStream) return;
+      micEnabled = !micEnabled;
+      localStream.getAudioTracks().forEach(t => { t.enabled = micEnabled; });
+      e.currentTarget.style.opacity = micEnabled ? '1' : '0.45';
+      showToast(micEnabled ? 'Mic unmuted' : 'Mic muted');
+    });
+
+    document.getElementById('toggle-cam-btn').addEventListener('click', e => {
+      if (!localStream) return;
+      const tracks = localStream.getVideoTracks();
+      if (!tracks.length) {
+        showToast('Audio-only call');
+        return;
+      }
+      camEnabled = !camEnabled;
+      tracks.forEach(t => { t.enabled = camEnabled; });
+      e.currentTarget.style.opacity = camEnabled ? '1' : '0.45';
+      showToast(camEnabled ? 'Camera on' : 'Camera off');
+    });
+
     updateRoleButtons();
     initFirebaseFromSettings();
   </script>
